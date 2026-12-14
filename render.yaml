@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: christmas-mahjong-cup
+    runtime: docker
+    plan: free
+    envVars:
+      - key: ADMIN_PASSWORD
+        value: change-this-password
+      - key: MAX_PLAYERS
+        value: "64"
+      - key: PORT
+        value: "8080"

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎄 聖誕雀魂盃 2026｜線上報名表單</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <main class="page-shell">
+    <section class="hero-card">
+      <div class="tile-ribbon" aria-hidden="true">
+        <span class="mj-tile">東</span>
+        <span class="mj-tile">南</span>
+        <span class="mj-tile">西</span>
+        <span class="mj-tile">北</span>
+        <span class="mj-tile red">中</span>
+        <span class="mj-tile green">發</span>
+        <span class="mj-tile">白</span>
+      </div>
+      <h1 class="hero-title">🎄 聖誕雀魂盃 2026 🀄</h1>
+      <p class="hero-subtitle">
+        Discord 群組專屬聖誕麻將大賽！填寫下方雀魂 ID 與 Discord ID 即可完成報名，滿 64 人後自動轉為候補名額。
+      </p>
+      <div class="event-meta-grid">
+        <div class="meta-pill">
+          <div class="meta-pill-label">開賽時間</div>
+          <div class="meta-pill-value">2026/12/25（五）晚上 20:00 (UTC+8)</div>
+        </div>
+        <div class="meta-pill">
+          <div class="meta-pill-label">距離開賽倒數</div>
+          <div class="meta-pill-value" id="countdown-text">計算中...</div>
+        </div>
+        <div class="meta-pill">
+          <div class="meta-pill-label">賽事名額上限</div>
+          <div class="meta-pill-value" id="hero-cap-text">64 人正取（額滿自動候補）</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-live="polite">
+      <div class="capacity-header">
+        <span class="capacity-count" id="capacity-count">已報名 -- / 64 位正取</span>
+        <span class="capacity-note" id="capacity-note">正在讀取即時名額...</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="capacity-progress"></div>
+      </div>
+    </section>
+
+    <section class="card" id="form-card">
+      <div class="card-header">
+        <h2 class="card-title">參賽資料填寫</h2>
+      </div>
+
+      <form id="register-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="mahjong_nickname">雀魂暱稱<span class="req-star">*</span></label>
+            <input
+              id="mahjong_nickname"
+              name="mahjong_nickname"
+              type="text"
+              maxlength="40"
+              placeholder="例如：聖誕小雀士"
+              required
+            />
+            <span class="field-hint">請填寫您在《雀魂》遊戲內顯示的玩家暱稱</span>
+          </div>
+
+          <div class="field">
+            <label for="mahjong_id">雀魂好友 ID<span class="req-star">*</span></label>
+            <input
+              id="mahjong_id"
+              name="mahjong_id"
+              type="text"
+              inputmode="numeric"
+              maxlength="12"
+              placeholder="例如：12345678"
+              required
+            />
+            <span class="field-hint">可在遊戲「好友 → 添加好友」查看（5～12 位純數字）</span>
+          </div>
+
+          <div class="field">
+            <label for="discord_id">Discord ID<span class="req-star">*</span></label>
+            <input
+              id="discord_id"
+              name="discord_id"
+              type="text"
+              maxlength="64"
+              placeholder="例如：mahjong_santa 或 santa#1234"
+              required
+            />
+            <span class="field-hint">請填寫您的 Discord 用戶名稱，方便主辦單位通知分桌</span>
+          </div>
+
+          <div class="field">
+            <label for="rank">雀魂段位（四人麻將）<span class="req-star">*</span></label>
+            <select id="rank" name="rank" required>
+              <option value="" selected disabled>請選擇目前段位</option>
+              <option value="初心">初心</option>
+              <option value="雀士">雀士</option>
+              <option value="雀傑">雀傑</option>
+              <option value="雀豪">雀豪</option>
+              <option value="雀聖">雀聖</option>
+              <option value="魂天">魂天</option>
+            </select>
+            <span class="field-hint">僅供主辦方均衡分桌參考，無段位限制皆可報名</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary" id="submit-btn">
+            🎁 送出聖誕賽報名
+          </button>
+        </div>
+
+        <div id="form-error" class="alert alert-error hidden" role="alert"></div>
+      </form>
+
+      <div id="success-panel" class="alert hidden" role="status"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">參賽須知</h2>
+      </div>
+      <ul class="rules-list">
+        <li>比賽時間為 <strong>2026/12/25（五）晚上 20:00</strong>，請正取選手於 <strong>19:45 前</strong>進入 Discord 賽事頻道報到。</li>
+        <li>每位選手僅限報名一次，系統會檢查雀魂 ID 與 Discord ID 是否重複。</li>
+        <li>正取名額為 <strong>64 位</strong>；若已額滿仍可送出表單進入候補名單，有缺額時將依序遞補。</li>
+        <li>開賽前主辦方將於 Discord 公布分桌與友人場房號，請確認填寫的雀魂 ID 與 Discord ID 正確無誤。</li>
+      </ul>
+    </section>
+
+    <footer class="footer">
+      🎄 祝大家聖誕快樂、場場立直一發！ · <a href="/admin">主辦方後台登入</a>
+    </footer>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

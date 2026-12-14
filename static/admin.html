@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎄 聖誕雀魂盃 2026｜主辦方管理後台</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="page-shell admin-shell">
+    <section class="hero-card">
+      <div class="card-header" style="margin-bottom: 6px;">
+        <div>
+          <h1 class="hero-title" style="margin-bottom: 4px;">🎄 聖誕雀魂盃 2026｜管理後台 🀄</h1>
+          <p class="hero-subtitle" style="margin-bottom: 0;">
+            開賽時間：2026/12/25（五）晚上 20:00 · 檢視雀魂 ID / Discord ID、匯出名單與一鍵分桌
+          </p>
+        </div>
+        <div class="btn-row" style="margin-top: 0;">
+          <a href="/" class="btn btn-secondary btn-sm">前往前台表單</a>
+          <button id="logout-btn" class="btn btn-danger btn-sm hidden" type="button">登出</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="login-view" class="card login-box">
+      <h2 class="card-title" style="margin-bottom: 12px;">管理員登入</h2>
+      <p style="margin-top: 0; color: var(--muted); font-size: 0.92rem;">
+        請輸入後台管理密碼以查看參賽者雀魂 ID 與 Discord ID。
+      </p>
+      <form id="login-form">
+        <div class="field">
+          <label for="admin-password">管理密碼</label>
+          <input id="admin-password" type="password" placeholder="請輸入管理密碼" required />
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary" id="login-btn">登入後台</button>
+        </div>
+        <div id="login-error" class="alert alert-error hidden" role="alert"></div>
+      </form>
+    </section>
+
+    <section id="dashboard-view" class="hidden">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">正取人數</div>
+          <div class="kpi-value" id="kpi-confirmed">0 / 64</div>
+          <div class="kpi-sub">滿額自動轉入候補</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">候補人數</div>
+          <div class="kpi-value" id="kpi-waitlist">0</div>
+          <div class="kpi-sub">刪除正取時自動依序遞補</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">剩餘正取名額</div>
+          <div class="kpi-value" id="kpi-remaining">64</div>
+          <div class="kpi-sub">12/25 晚上 20:00 開打</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">段位分佈</div>
+          <div class="rank-chips" id="kpi-ranks"></div>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">報名名單管理（雀魂 ID / Discord ID）</h2>
+          <div class="btn-row" style="margin-top: 0;">
+            <button id="refresh-btn" class="btn btn-secondary btn-sm" type="button">🔄 重新整理</button>
+            <a href="/api/admin/export.csv" class="btn btn-gold btn-sm" download>📥 匯出 CSV</a>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <input
+            id="search-input"
+            class="search-input"
+            type="search"
+            placeholder="搜尋雀魂暱稱、雀魂 ID 或 Discord ID..."
+          />
+          <select id="status-filter" aria-label="篩選報名狀態">
+            <option value="all">全部狀態</option>
+            <option value="confirmed">僅看正取</option>
+            <option value="waitlist">僅看候補</option>
+          </select>
+          <select id="rank-filter" aria-label="篩選段位">
+            <option value="all">全部段位</option>
+            <option value="初心">初心</option>
+            <option value="雀士">雀士</option>
+            <option value="雀傑">雀傑</option>
+            <option value="雀豪">雀豪</option>
+            <option value="雀聖">雀聖</option>
+            <option value="魂天">魂天</option>
+          </select>
+        </div>
+
+        <div id="admin-alert" class="alert hidden"></div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>狀態</th>
+                <th>雀魂暱稱</th>
+                <th>雀魂 ID</th>
+                <th>Discord ID</th>
+                <th>段位</th>
+                <th>報名時間</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="registrations-tbody">
+              <tr>
+                <td colspan="8" style="text-align: center; color: var(--muted);">載入中...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">賽前分桌產生器（正取選手四人一桌）</h2>
+            <p id="tables-meta" style="margin: 4px 0 0; font-size: 0.86rem; color: var(--muted);">
+              尚未產生分桌，點擊右側按鈕即可依目前正取名單產生並儲存分桌。
+            </p>
+          </div>
+          <div class="btn-row" style="margin-top: 0;">
+            <button id="gen-random-btn" class="btn btn-secondary btn-sm" type="button">🎲 完全隨機分桌</button>
+            <button id="gen-balanced-btn" class="btn btn-primary btn-sm" type="button">⚖️ 段位均衡分桌</button>
+            <button id="copy-discord-btn" class="btn btn-gold btn-sm hidden" type="button">📋 複製 Discord 分桌公告</button>
+          </div>
+        </div>
+
+        <div id="tables-container" class="tables-grid"></div>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/admin.js"></script>
+</body>
+</html>

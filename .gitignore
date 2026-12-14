@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+data/
+cloudflared.exe
+.env
+NUL
